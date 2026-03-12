@@ -1,0 +1,27 @@
+# API keys - never commit these
+*.env
+.env*
+secrets.js
+config.local.js
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor folders
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Zip files
+*.zip
+*.crx
+
+# Node (if anyone adds a build step later)
+node_modules/
+package-lock.json

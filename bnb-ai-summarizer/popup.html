@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { margin:0;padding:0;box-sizing:border-box; }
+    body {
+      width:230px;font-family:'Courier New',monospace;
+      background:#0a0a0a;color:#e0e0e0;padding:16px;
+    }
+    .brand { font-size:11px;letter-spacing:2px;color:#00cc66;text-transform:uppercase;margin-bottom:14px; }
+    .row { display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #111; }
+    .lbl { font-size:10px;color:#444;letter-spacing:1px;text-transform:uppercase; }
+    .val { font-size:12px;font-weight:bold; }
+    .on  { color:#00cc66; }
+    .off { color:#555; }
+    .hint { font-size:10px;color:#2a2a2a;padding:8px 0 6px;line-height:1.7; }
+    a#options { display:block;margin-top:8px;font-size:10px;color:#2a2a2a;cursor:pointer;text-decoration:underline;text-align:center; }
+    a#options:hover { color:#555; }
+  </style>
+</head>
+<body>
+  <div class="brand">BNB AI Summarizer</div>
+  <div class="row">
+    <span class="lbl">Status</span>
+    <span class="val off" id="st">INACTIVE</span>
+  </div>
+  <div class="hint">Middle mouse click on any page to summarize and get answers.</div>
+  <a id="options">Settings / API Keys</a>
+  <script src="popup.js"></script>
+</body>
+</html>

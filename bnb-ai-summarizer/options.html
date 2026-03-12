@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { margin:0;padding:0;box-sizing:border-box; }
+    body {
+      font-family:'Courier New',monospace;
+      background:#0a0a0a;color:#e0e0e0;
+      padding:28px;max-width:560px;
+    }
+    h1 { font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#00cc66;
+         margin-bottom:22px;border-bottom:1px solid #151515;padding-bottom:10px; }
+    h2 { font-size:10px;letter-spacing:2px;text-transform:uppercase;
+         color:#333;margin:22px 0 10px; }
+    .fl { display:block;font-size:10px;letter-spacing:1px;color:#444;
+          text-transform:uppercase;margin-bottom:5px; }
+    input[type=password],input[type=text],input[type=number],select,textarea {
+      width:100%;padding:8px 11px;background:#0f0f0f;border:1px solid #1c1c1c;
+      color:#e0e0e0;font-family:'Courier New',monospace;font-size:12px;
+      margin-bottom:12px;outline:none;
+    }
+    input:focus,select:focus,textarea:focus { border-color:#00cc66; }
+    textarea { height:88px;resize:vertical; }
+    select option { background:#0f0f0f; }
+
+    .pb { border:1px solid #151515;padding:14px;margin-bottom:10px; }
+    .pb h3 { font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#2a2a2a;margin-bottom:10px; }
+    .fr { display:flex;gap:8px;margin-bottom:12px; }
+    .fr select { margin-bottom:0;flex:1; }
+    .fb {
+      padding:0 12px;background:#0f0f0f;border:1px solid #1c1c1c;
+      color:#444;font-family:'Courier New',monospace;font-size:10px;
+      cursor:pointer;white-space:nowrap;transition:all 0.2s;
+    }
+    .fb:hover { border-color:#00cc66;color:#00cc66; }
+    .fs { font-size:10px;color:#333;margin-top:-8px;margin-bottom:10px;min-height:14px; }
+
+    .tr {
+      display:flex;align-items:center;justify-content:space-between;
+      padding:9px 0;border-bottom:1px solid #0f0f0f;position:relative;
+    }
+    .tr:last-child { border-bottom:none; }
+    .tl {
+      font-size:11px;color:#aaa;cursor:help;
+      border-bottom:1px dashed #222;display:inline-block;max-width:380px;
+    }
+    .tl:hover::after {
+      content:attr(data-tip);
+      position:absolute;left:0;top:36px;
+      background:#141414;border:1px solid #222;color:#777;
+      font-size:11px;padding:8px 12px;border-radius:3px;
+      width:340px;line-height:1.6;z-index:9999;white-space:normal;
+      pointer-events:none;
+    }
+
+    .sw { position:relative;width:38px;height:20px;flex-shrink:0; }
+    .sw input { opacity:0;width:0;height:0; }
+    .sl {
+      position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;
+      background:#151515;border:1px solid #222;border-radius:20px;transition:0.25s;
+    }
+    .sl:before {
+      position:absolute;content:"";height:12px;width:12px;
+      left:3px;bottom:3px;background:#333;border-radius:50%;transition:0.25s;
+    }
+    input:checked + .sl { background:#002710;border-color:#00cc66; }
+    input:checked + .sl:before { transform:translateX(18px);background:#00cc66; }
+
+    #save {
+      width:100%;padding:10px;background:#0a0a0a;border:1px solid #00cc66;
+      color:#00cc66;font-family:'Courier New',monospace;font-size:12px;
+      letter-spacing:1px;cursor:pointer;transition:background 0.2s;margin-top:20px;
+    }
+    #save:hover { background:#001a0d; }
+    #status { margin-top:10px;font-size:11px;color:#00cc66;min-height:16px; }
+  </style>
+</head>
+<body>
+  <h1>BNB AI Summarizer — Settings</h1>
+
+  <!-- PRIMARY -->
+  <h2>Primary AI Model</h2>
+  <div class="pb">
+    <h3>Provider &amp; Key</h3>
+    <label class="fl">Provider</label>
+    <select id="primaryProvider">
+      <option value="groq">Groq — Free, fast, recommended</option>
+      <option value="openrouter">OpenRouter — Access to all models via one key</option>
+      <option value="openai">OpenAI — GPT-4o, GPT-4o mini</option>
+      <option value="anthropic">Anthropic — Claude models</option>
+      <option value="gemini">Google Gemini</option>
+    </select>
+    <label class="fl">API Key</label>
+    <input type="password" id="primaryKey" placeholder="Paste your API key here..." />
+    <h3>Model Selection</h3>
+    <div class="fr">
+      <select id="primaryModel"><option value="">-- pick provider first --</option></select>
+      <button class="fb" id="fetchPrimary">Fetch Live Models</button>
+    </div>
+    <div class="fs" id="fetchPrimaryStatus"></div>
+    <label class="fl">Or type a model ID manually</label>
+    <input type="text" id="primaryModelManual" placeholder="e.g. meta-llama/llama-4-scout-17b-16e-instruct" />
+  </div>
+
+  <!-- FALLBACK -->
+  <h2>Fallback Model</h2>
+  <div class="tr" style="margin-bottom:10px;">
+    <span class="tl" data-tip="If your primary model fails or runs out of free quota, the extension automatically retries using this second model. Useful during rate limiting.">Automatically use fallback if primary fails</span>
+    <label class="sw"><input type="checkbox" id="useFallback"><span class="sl"></span></label>
+  </div>
+  <div class="pb" id="fallbackBlock">
+    <h3>Provider &amp; Key</h3>
+    <label class="fl">Provider</label>
+    <select id="secondaryProvider">
+      <option value="groq">Groq</option>
+      <option value="openrouter">OpenRouter</option>
+      <option value="openai">OpenAI</option>
+      <option value="anthropic">Anthropic — Claude</option>
+      <option value="gemini">Google Gemini</option>
+    </select>
+    <label class="fl">API Key</label>
+    <input type="password" id="secondaryKey" placeholder="Can be same key or a different one..." />
+    <h3>Model Selection</h3>
+    <div class="fr">
+      <select id="secondaryModel"><option value="">-- pick provider first --</option></select>
+      <button class="fb" id="fetchSecondary">Fetch Live Models</button>
+    </div>
+    <div class="fs" id="fetchSecondaryStatus"></div>
+    <label class="fl">Or type a model ID manually</label>
+    <input type="text" id="secondaryModelManual" placeholder="e.g. gemini-2.0-flash" />
+  </div>
+
+  <!-- STEALTH -->
+  <h2>Stealth &amp; Privacy</h2>
+  <div class="tr">
+    <span class="tl" data-tip="MAXIMUM STEALTH: Disables the on-screen answer box completely. Nothing is injected into the page DOM so no website script can detect the extension is active. Answers are delivered ONLY via phone notification and Chrome desktop popup. Recommended for proctored assessments.">Stealth mode — no on-page overlay, phone and desktop notification only</span>
+    <label class="sw"><input type="checkbox" id="stealthMode"><span class="sl"></span></label>
+  </div>
+  <div class="tr">
+    <span class="tl" data-tip="Send a screenshot of the page to the AI along with the text. This lets the AI see images, diagrams, charts and graphs in questions. The screenshot is taken by the browser in the background and the website cannot detect it. Disable for faster text-only mode.">Vision mode — send screenshot so AI can see images and diagrams</span>
+    <label class="sw"><input type="checkbox" id="visionMode" checked><span class="sl"></span></label>
+  </div>
+
+  <!-- ON SCREEN OVERLAY -->
+  <h2>On-Screen Answer Overlay</h2>
+  <div class="tr">
+    <span class="tl" data-tip="Show a floating green answer box on the page. This injects a small invisible element into the page. Disable if using stealth mode or if you only want notifications.">Show answer overlay on page</span>
+    <label class="sw"><input type="checkbox" id="showOverlay" checked><span class="sl"></span></label>
+  </div>
+  <div class="tr">
+    <span class="tl" data-tip="Show a brief Thinking message while the AI is processing your request so you know it is working.">Show thinking indicator while waiting for answer</span>
+    <label class="sw"><input type="checkbox" id="showThinking" checked><span class="sl"></span></label>
+  </div>
+  <div class="tr">
+    <span class="tl" data-tip="Automatically fade out and remove the answer overlay after the set number of seconds. If turned off the overlay stays on screen until you middle click again.">Auto hide overlay after a few seconds</span>
+    <label class="sw"><input type="checkbox" id="autoHide" checked><span class="sl"></span></label>
+  </div>
+  <label class="fl" style="margin-top:10px;">Auto hide after how many seconds</label>
+  <input type="number" id="autoHideDuration" value="12" min="3" max="120" />
+  <label class="fl">Overlay position on screen</label>
+  <select id="overlayPosition">
+    <option value="bottom-right">Bottom Right — default</option>
+    <option value="bottom-left">Bottom Left</option>
+    <option value="bottom-center">Bottom Center</option>
+    <option value="top-right">Top Right</option>
+    <option value="top-left">Top Left</option>
+    <option value="top-center">Top Center</option>
+  </select>
+  <label class="fl">Overlay background transparency (100 = fully solid, 10 = nearly invisible)</label>
+  <input type="number" id="overlayOpacity" value="95" min="10" max="100" />
+
+  <!-- NOTIFICATIONS -->
+  <h2>Notifications</h2>
+  <div class="tr">
+    <span class="tl" data-tip="Show a Chrome system notification with the answer. This pops up outside the browser window in your OS notification area. Works on a second monitor. Safe to use as it does not touch the page at all.">Chrome desktop notification — appears outside browser window</span>
+    <label class="sw"><input type="checkbox" id="chromeNotification"><span class="sl"></span></label>
+  </div>
+  <div class="tr">
+    <span class="tl" data-tip="Send the answer to your paired Android phone via KDE Connect. Requires the kde-push-server.py helper script to be running on your computer. See README for setup. The answer is saved on your phone and can be copied at any time.">Push answer to phone via KDE Connect</span>
+    <label class="sw"><input type="checkbox" id="phonePush" checked><span class="sl"></span></label>
+  </div>
+
+  <!-- CUSTOM PROMPT -->
+  <h2>AI Instructions</h2>
+  <div class="tr">
+    <span class="tl" data-tip="Use your own custom instructions for the AI instead of the built-in ones. Useful if you want answers in a different language, a different format, or with more or less detail.">Use custom AI instructions</span>
+    <label class="sw"><input type="checkbox" id="useCustomPrompt"><span class="sl"></span></label>
+  </div>
+  <label class="fl" style="margin-top:10px;">Custom instructions (only used when toggle above is ON)</label>
+  <textarea id="customPrompt" placeholder="Example: Answer only with the correct letter. No explanation. Answer in Arabic."></textarea>
+
+  <button id="save">Save All Settings</button>
+  <div id="status"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>
